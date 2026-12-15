@@ -1,0 +1,468 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d17">
+<title>VX Browser</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+
+<style>
+:root {
+  --bg: #090d17;
+  --panel: #111827;
+  --panel2: #182235;
+  --blue: #438cff;
+  --text: #f3f6ff;
+  --muted: #8290a8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 76px;
+  background: #0e1421;
+  border-right: 1px solid #222d40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 0;
+  gap: 13px;
+  z-index: 5;
+}
+
+.brand {
+  color: var(--blue);
+  font-size: 24px;
+  font-weight: 900;
+  margin-bottom: 28px;
+}
+
+.side-link, .side-button {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: white;
+  text-decoration: none;
+  font-size: 21px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.side-link:hover, .side-button:hover {
+  background: var(--panel2);
+  color: var(--blue);
+  transform: scale(1.08);
+}
+
+.side-bottom { margin-top: auto; }
+
+main {
+  margin-left: 76px;
+  min-height: 100vh;
+  padding: 25px 35px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.topbar span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.install {
+  background: var(--blue);
+  color: white;
+  padding: 11px 17px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.center {
+  max-width: 760px;
+  margin: 90px auto 0;
+  text-align: center;
+}
+
+.logo {
+  font-size: 90px;
+  font-weight: 900;
+  letter-spacing: 8px;
+  color: var(--blue);
+  text-shadow: 0 0 40px #438cff77;
+}
+
+.subtitle {
+  color: var(--muted);
+  margin: 10px 0 35px;
+}
+
+.clock {
+  font-size: 48px;
+  font-weight: bold;
+  margin-bottom: 35px;
+}
+
+.search {
+  display: flex;
+  padding: 7px;
+  background: var(--panel);
+  border: 1px solid #293852;
+  border-radius: 16px;
+  transition: .2s;
+}
+
+.search:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 25px #438cff33;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: white;
+  border: none;
+  outline: none;
+  padding: 14px;
+  font-size: 16px;
+}
+
+.search button {
+  background: var(--blue);
+  color: white;
+  border: 0;
+  border-radius: 11px;
+  padding: 0 20px;
+  cursor: pointer;
+}
+
+.section-title {
+  text-align: left;
+  margin: 55px 0 20px;
+  font-size: 16px;
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 14px;
+}
+
+.shortcut {
+  background: var(--panel);
+  border: 1px solid #26344b;
+  padding: 23px 10px;
+  text-align: center;
+  color: white;
+  text-decoration: none;
+  border-radius: 15px;
+  transition: .2s;
+}
+
+.shortcut:hover {
+  transform: translateY(-5px);
+  border-color: var(--blue);
+}
+
+.shortcut div { font-size: 28px; margin-bottom: 10px; }
+.shortcut span { font-size: 13px; }
+
+.modal-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000a;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--panel);
+  border: 1px solid #33425b;
+  border-radius: 18px;
+  padding: 25px;
+}
+
+.modal h2 { margin-top: 0; }
+
+.setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.setting button {
+  background: var(--panel2);
+  color: white;
+  border: 1px solid #394963;
+  border-radius: 9px;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+
+.close {
+  float: right;
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+footer {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 70px;
+  text-align: center;
+}
+
+@media(max-width:600px) {
+  main { padding: 20px 14px; }
+  .center { margin-top: 70px; }
+  .logo { font-size: 65px; }
+  .clock { font-size: 38px; }
+}.side-link svg,
+.side-button svg {
+  width: 23px;
+  height: 23px;
+  fill: currentColor;
+  display: block;
+}
+
+.side-link:hover svg,
+.side-button:hover svg {
+  filter: drop-shadow(0 0 5px var(--blue));
+}
+</style>
+</head>
+
+<body>
+
+
+<aside class="sidebar">
+  <div class="brand">VX</div>
+
+  <a class="side-link" href="https://www.youtube.com" target="_blank" title="YouTube">
+    <svg viewBox="0 0 24 24"><path d="M23 7a3 3 0 0 0-2-2C19 4.5 12 4.5 12 4.5s-7 0-9 .5a3 3 0 0 0-2 2A30 30 0 0 0 .5 12 30 30 0 0 0 1 17a3 3 0 0 0 2 2c2 .5 9 .5 9 .5s7 0 9-.5a3 3 0 0 0 2-2 30 30 0 0 0 .5-5A30 30 0 0 0 23 7ZM9.5 16V8l7 4Z"/></svg>
+  </a>
+
+  <a class="side-link" href="https://discord.com/app" target="_blank" title="Discord">
+    <svg viewBox="0 0 24 24"><path d="M19.7 5.3A19 19 0 0 0 15 3.8l-.6 1.2a17 17 0 0 0-4.8 0L9 3.8a19 19 0 0 0-4.7 1.5C1.3 9.7.5 14 .9 18.3A19 19 0 0 0 6.7 21l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.5 13.5 0 0 0 11 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a19 19 0 0 0 5.8-2.7c.5-5-.8-9.2-3.4-13.7ZM8.5 15.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+  </a>
+
+  <a class="side-link" href="https://www.tiktok.com" target="_blank" title="TikTok">
+    <svg viewBox="0 0 24 24"><path d="M19.6 7.3a6.5 6.5 0 0 1-4-1.3v8.2a6.2 6.2 0 1 1-6.2-6.2h.8v3.4a3 3 0 1 0 2 2.8V2h3.4a6.5 6.5 0 0 0 4 3.5Z"/></svg>
+  </a>
+
+  <a class="side-link" href="https://www.twitch.tv" target="_blank" title="Twitch">
+    <svg viewBox="0 0 24 24"><path d="M4 2 1 5v15h5v4l4-4h5l7-7V2Zm16 10-4 4h-5l-3 3v-3H4V4h16Zm-7-5h2v5h-2Zm-5 0h2v5H8Z"/></svg>
+  </a>
+
+  <a class="side-link" href="https://www.spotify.com" target="_blank" title="Spotify">
+    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.5a.8.8 0 0 1-1.1.3 8.5 8.5 0 0 0-7.8-.9.8.8 0 0 1-.5-1.5 10 10 0 0 1 9.1 1 .8.8 0 0 1 .3 1.1Zm1.2-2.7a1 1 0 0 1-1.3.3 10.5 10.5 0 0 0-9.2-1.1 1 1 0 1 1-.7-1.8 12.5 12.5 0 0 1 11 1.3 1 1 0 0 1 .2 1.3Zm.1-2.8a1.2 1.2 0 0 1-1.6.4 13 13 0 0 0-10.5-1.2 1.2 1.2 0 0 1-.7-2.3 15.5 15.5 0 0 1 12.4 1.4 1.2 1.2 0 0 1 .4 1.7Z"/></svg>
+  </a>
+
+  <div class="side-bottom">
+    <button class="side-button" onclick="openPerformance()" title="Performance">
+      <svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7z"/></svg>
+    </button>
+    <button class="side-button" onclick="openHistory()" title="History">
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2-6l-2 2V3H1v7h7V8H4.4A7 7 0 1 1 3 12Zm8-5v6l5 3 1-1.7-4-2.3V7Z"/></svg>
+    </button>
+    <button class="side-button" onclick="openSettings()" title="Settings">
+      <svg viewBox="0 0 24 24"><path d="M19.4 13a8 8 0 0 0 0-2l2-1.5-2-3.5-2.4 1a8 8 0 0 0-1.7-1L15 3h-6l-.3 3a8 8 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a8 8 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a8 8 0 0 0 1.7 1L9 21h6l.3-3a8 8 0 0 0 1.7-1l2.4 1 2-3.5ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg>
+    </button>
+  </div>
+</aside>
+
+  <div class="brand">VX</div>
+
+  <a class="side-link" href="https://www.youtube.com" target="_blank" title="YouTube">▶</a>
+  <a class="side-link" href="https://discord.com/app" target="_blank" title="Discord">🎮</a>
+  <a class="side-link" href="https://www.tiktok.com" target="_blank" title="TikTok">♪</a>
+  <a class="side-link" href="https://www.twitch.tv" target="_blank" title="Twitch">📺</a>
+  <a class="side-link" href="https://www.spotify.com" target="_blank" title="Spotify">🎵</a>
+<div class="side-bottom">
+  <button class="side-button" onclick="openPerformance()" title="Optymalizacja">⚡</button>
+  <button class="side-button" onclick="openHistory()" title="Historia">◷</button>
+  <button class="side-button" onclick="openSettings()" title="Ustawienia">⚙</button>
+</div>
+    <button class="side-button" onclick="openSettings()" title="Ustawienia">⚙</button>
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <span>VX BROWSER / HOME</span>
+    <button class="install" id="installBtn" onclick="installApp()">↓ INSTALL VX</button>
+  </div>
+
+  <section class="center">
+    <div class="logo">VX</div>
+    <div class="subtitle">YOUR WEB. YOUR RULES.</div>
+
+    <div class="clock" id="clock">00:00:00</div>
+
+    <form class="search" action="https://www.google.com/search">
+      <input name="q" placeholder="Search anything..." required>
+      <button>SEARCH</button>
+    </form>
+
+    <h3 class="section-title">QUICK ACCESS</h3>
+
+    <div class="shortcuts">
+      <a class="shortcut" href="https://www.youtube.com" target="_blank">
+        <div>▶</div><span>YouTube</span>
+      </a>
+      <a class="shortcut" href="https://www.google.com" target="_blank">
+        <div>🔍</div><span>Google</span>
+      </a>
+      <a class="shortcut" href="https://discord.com/app" target="_blank">
+        <div>🎮</div><span>Discord</span>
+      </a>
+      <a class="shortcut" href="https://www.tiktok.com" target="_blank">
+        <div>♪</div><span>TikTok</span>
+      </a>
+      <a class="shortcut" href="https://www.twitch.tv" target="_blank">
+        <div>📺</div><span>Twitch</span>
+      </a>
+      <a class="shortcut" href="https://www.spotify.com" target="_blank">
+        <div>🎵</div><span>Spotify</span>
+      </a>
+    </div>
+
+    <footer>VX BROWSER • VERSION 2.0</footer>
+  </section>
+</main>
+
+<div class="modal-bg" id="performance">
+  <div class="modal">
+    <button class="close" onclick="closePerformance()">×</button>
+    <h2>⚡ VX Performance</h2>
+
+    <p>Optymalizacja VX Browser</p>
+
+    <div class="setting">
+      <span>Tryb lekki</span>
+      <button onclick="toggleLite()" id="liteBtn">OFF</button>
+    </div>
+
+    <div class="setting">
+      <span>Wyłącz animacje</span>
+      <button onclick="toggleAnimations()" id="animationBtn">OFF</button>
+    </div>
+
+    <div class="setting">
+      <span>Wyczyść historię</span>
+      <button onclick="clearHistory()">CLEAR</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="settings">
+  <div class="modal">
+    <button class="close" onclick="closeSettings()">×</button>
+    <h2>⚙ Settings</h2>
+
+    <div class="setting">
+      <span>Blue theme</span>
+      <button onclick="setTheme('#438cff')">Blue</button>
+    </div>
+
+    <div class="setting">
+      <span>Purple theme</span>
+      <button onclick="setTheme('#a855f7')">Purple</button>
+    </div>
+
+    <div class="setting">
+      <span>Green theme</span>
+      <button onclick="setTheme('#22c55e')">Green</button>
+    </div>
+
+    <div class="setting">
+      <span>Reset settings</span>
+      <button onclick="setTheme('#438cff')">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function updateClock() {
+  document.getElementById("clock").textContent =
+    new Date().toLocaleTimeString("pl-PL");
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+function openSettings() {
+  document.getElementById("settings").style.display = "flex";
+}
+
+function closeSettings() {
+  document.getElementById("settings").style.display = "none";
+}
+
+function setTheme(color) {
+  document.documentElement.style.setProperty("--blue", color);
+  localStorage.setItem("vxColor", color);
+}
+
+const savedColor = localStorage.getItem("vxColor");
+if (savedColor) setTheme(savedColor);
+
+let installPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+});
+
+async function installApp() {
+  if (installPrompt) {
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+  } else {
+    alert("Jeśli instalacja jest dostępna, otwórz menu przeglądarki i wybierz Install VX Browser / Zainstaluj.");
+  }
+}
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.log("Service Worker:", error));
+  });
+}
+</script>
+
+</body>
+</html>
